@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Register</title>
+</head>
+<body>
+  <form id="registrationForm">
+    <input type="text" name="fullName" placeholder="Full Name" />
+    <input type="email" name="email" placeholder="Email" />
+    <input type="password" name="password" placeholder="Password" />
+    <select name="role">
+      <option value="">Select role</option>
+      <option value="Analyst">Analyst</option>
+      <option value="Admin">Admin</option>
+    </select>
+    <button type="submit">Register</button>
+  </form>
+  <div class="success-alert" style="display:none;"></div>
+  <div class="error-alert" style="display:none;"></div>
+
+  <script>
+    document.getElementById('registrationForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const successEl = document.querySelector('.success-alert');
+      const errorEl = document.querySelector('.error-alert');
+      successEl.style.display = 'none';
+      errorEl.style.display = 'none';
+
+      const payload = {
+        fullName: form.fullName.value,
+        email: form.email.value,
+        password: form.password.value,
+        role: form.role.value
+      };
+
+      try {
+        const response = await fetch('/api/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const body = await response.json();
+
+        if (response.ok) {
+          successEl.textContent = body.message || 'User created successfully';
+          successEl.style.display = 'block';
+        } else {
+          errorEl.textContent = body.error || 'Registration failed';
+          errorEl.style.display = 'block';
+        }
+      } catch (err) {
+        errorEl.textContent = 'Network error';
+        errorEl.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

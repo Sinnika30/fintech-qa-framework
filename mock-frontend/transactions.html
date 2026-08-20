@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Transactions</title>
+</head>
+<body>
+  <input type="text" placeholder="Search transactions..." />
+  <select name="status">
+    <option value="">All</option>
+    <option value="COMPLETED">Completed</option>
+    <option value="PENDING">Pending</option>
+  </select>
+
+  <table class="transactions-grid">
+    <thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Merchant</th></tr></thead>
+    <tbody id="transactionRows"></tbody>
+  </table>
+
+  <form id="createTransactionForm">
+    <input type="number" step="0.01" name="amount" placeholder="Amount" />
+    <input type="text" name="type" placeholder="Type" />
+    <input type="text" name="recipientId" placeholder="Recipient ID" />
+    <button type="submit">Create Transaction</button>
+  </form>
+  <div class="success-alert" style="display:none;"></div>
+  <div class="error-alert" style="display:none;"></div>
+
+  <script>
+    async function loadTransactions() {
+      const response = await fetch('/api/transactions?userId=demo-user');
+      const rows = await response.json();
+      const tbody = document.getElementById('transactionRows');
+      tbody.innerHTML = '';
+      (Array.isArray(rows) ? rows : []).forEach((tx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${tx.id}</td><td>${tx.amount}</td><td>${tx.status}</td><td>${tx.merchant || ''}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    loadTransactions();
+
+    document.getElementById('createTransactionForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const successEl = document.querySelector('.success-alert');
+      const errorEl = document.querySelector('.error-alert');
+      successEl.style.display = 'none';
+      errorEl.style.display = 'none';
+
+      const payload = {
+        userId: 'demo-user',
+        amount: parseFloat(form.amount.value),
+        type: form.type.value,
+        recipientId: form.recipientId.value
+      };
+
+      try {
+        const response = await fetch('/api/transactions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const body = await response.json();
+
+        if (response.ok) {
+          successEl.textContent = 'Transaction created successfully';
+          successEl.style.display = 'block';
+          loadTransactions();
+        } else {
+          errorEl.textContent = body.error || 'Transaction failed';
+          errorEl.style.display = 'block';
+        }
+      } catch (err) {
+        errorEl.textContent = 'Network error';
+        errorEl.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
