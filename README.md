@@ -4,7 +4,7 @@ Playwright automation suite (JavaScript, Page Object Model) covering API tests (
 
 ## AI Assistance
 
-I used Claude (Anthropic's Claude Code) as a pairing tool throughout this build — scaffolding the mock server/frontend, drafting helper and page object boilerplate, refactoring, and reviewing the code against the assignment brief. The architecture, test design, and trade-off decisions are mine, and I'm happy to walk through any part of it.
+I used Claude as a pairing tool throughout this build — scaffolding the mock server/frontend, drafting helper and page object boilerplate, refactoring, and reviewing the code. The architecture, test design, and trade-off decisions are mine, and I'm happy to walk through any part of it.
 
 ## Setup
 
